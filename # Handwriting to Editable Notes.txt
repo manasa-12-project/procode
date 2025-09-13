@@ -1,0 +1,41 @@
+# Handwriting to Editable Notes Converter
+# Requirements: pip install pytesseract pillow opencv-python
+
+import cv2
+import pytesseract
+from PIL import Image
+
+# --- Configure Tesseract Path (only needed for Windows) ---
+# Example: r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+pytesseract.pytesseract.tesseract_cmd = r"/usr/bin/tesseract"  
+
+def preprocess_image(image_path):
+    """Preprocess the image for better OCR results"""
+    img = cv2.imread(image_path)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    # Thresholding (improves recognition for handwriting)
+    _, thresh = cv2.threshold(gray, 150, 255, cv2.THRESH_BINARY)
+    return thresh
+
+def image_to_text(image_path):
+    """Convert handwritten image to editable text"""
+    processed_img = preprocess_image(image_path)
+    # Run OCR
+    text = pytesseract.image_to_string(processed_img, lang='eng')
+    return text
+
+def save_to_file(text, output_file="notes.txt"):
+    """Save extracted text into a file"""
+    with open(output_file, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"✅ Notes saved to {output_file}")
+
+if _name_ == "_main_":
+    # --- Input image path ---
+    image_path = "handwritten_sample.jpg"  # Replace with your handwritten image
+    extracted_text = image_to_text(image_path)
+    
+    print("📜 Extracted Text:\n")
+    print(extracted_text)
+    
+    save_to_file(extracted_text, "editable_notes.txt")
